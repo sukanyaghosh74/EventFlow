@@ -1,117 +1,168 @@
 # EventFlow
 
-EventFlow is a real-time event ingestion, processing, and analytics platform.
+EventFlow is a real-time event ingestion, processing, and analytics platform designed for scalability, flexibility, and ease of deployment.
+
+---
 
 ## Features
 
-- REST + Kafka event ingestion
-- Event normalization for multiple vendor shapes
-- PostgreSQL/TimescaleDB storage
-- Real-time WebSocket/SSE streaming
-- Celery background jobs (aggregates, alerting)
-- Rule-based alerting with webhook support
-- Reporting and export endpoints (CSV/XLSX)
-- React + Vite dashboard
-- Docker Compose for local/prod
-- API key and JWT auth
-- Prometheus metrics endpoint
+* **REST + Kafka ingestion**: Seamlessly capture incoming events across your system.
+* **Event normalization**: Standardize events from various vendor formats into a unified structure.
+* **Time-series data storage**: Built on PostgreSQL with optional TimescaleDB for optimized performance.
+* **Real-time streaming**: Push updates through WebSocket or SSE (Server-Sent Events).
+* **Background tasks**: Powered by Celery for tasks such as aggregation and alert evaluation.
+* **Rule-based alerting**: Monitor event data with configurable rules and send webhooks when thresholds are met.
+* **Data export**: Generate reports and exports in CSV or XLSX formats.
+* **Interactive dashboard**: Responsive UI built with React and Vite.
+* **Local and production-ready setup**: Orchestrated via Docker Compose.
+* **Secure access**: Supports API key and JWT-based authentication.
+* **Monitoring metrics**: Exposes Prometheus metrics for observability.
 
-## Quickstart
+---
 
-### 1. Clone and build
+## Quickstart Guide
 
-```sh
-git clone https://github.com/sukanyaghosh74/eventflow.git
-cd eventflow
-make build
-```
+1. **Clone and build the project**
 
-### 2. Start all services
+   ```bash
+   git clone https://github.com/sukanyaghosh74/EventFlow.git
+   cd EventFlow
+   make build
+   ```
 
-```sh
-make up
-```
+2. **Launch services**
 
-### 3. Apply migrations
+   ```bash
+   make up
+   ```
 
-```sh
-make migrate
-```
+3. **Apply database migrations**
 
-### 4. Seed DB
+   ```bash
+   make migrate
+   ```
 
-```sh
-make seed
-```
+4. **Seed the database**
 
-### 5. Run tests
+   ```bash
+   make seed
+   ```
 
-```sh
-make test
-```
+5. **Run tests**
 
-### 6. Access dashboard
+   ```bash
+   make test
+   ```
 
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:8000/docs
+6. **Access the application**
 
-### 7. Simulate events
+   * Frontend dashboard: `http://localhost:5173`
+   * Backend API (Swagger UI): `http://localhost:8000/docs`
 
-```sh
-docker-compose run --rm simulator python main.py --n 100 --rate 10 --apikey changeme --url http://backend:8000/v1/events
-```
+7. **Generate simulated events**
 
-### 8. Run worker
+   ```bash
+   docker-compose run --rm simulator \
+     python main.py --n 100 --rate 10 --apikey changeme --url http://backend:8000/v1/events
+   ```
 
-```sh
-docker-compose run --rm worker
-```
+8. **Run worker for asynchronous processing**
+
+   ```bash
+   docker-compose run --rm worker
+   ```
+
+---
 
 ## API Examples
 
-#### Ingest event
+* **Ingest an event**
 
-```sh
-curl -X POST http://localhost:8000/v1/events \
-  -H "X-EVENTFLOW-APIKEY: changeme" \
-  -H "Content-Type: application/json" \
-  -d '{"ts": 1680000000, "t_id": "a-1", "type": "click", "props": {"user": "alice"}}'
-```
+  ```bash
+  curl -X POST http://localhost:8000/v1/events \
+    -H "X-EVENTFLOW-APIKEY: changeme" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "ts": 1680000000,
+      "t_id": "a-1",
+      "type": "click",
+      "props": {
+        "user": "alice"
+      }
+    }'
+  ```
 
-#### Get event rate
+* **Fetch event rate**
 
-```sh
-curl "http://localhost:8000/v1/reports/event-rate?start=2023-01-01T00:00:00&end=2099-12-31T23:59:59"
-```
+  ```bash
+  curl "http://localhost:8000/v1/reports/event-rate?start=2023-01-01T00:00:00&end=2099-12-31T23:59:59"
+  ```
 
-#### Export events
+* **Export events**
 
-```sh
-curl -OJ "http://localhost:8000/v1/reports/export?format=csv&start=2023-01-01T00:00:00&end=2099-12-31T23:59:59"
-```
+  ```bash
+  curl -OJ "http://localhost:8000/v1/reports/export?format=csv&start=2023-01-01T00:00:00&end=2099-12-31T23:59:59"
+  ```
 
-#### Auth (dashboard)
+* **User authentication (dashboard)**
 
-```sh
-curl -X POST http://localhost:8000/v1/auth/login -d '{"username":"admin","password":"admin"}' -H "Content-Type: application/json"
-```
+  ```bash
+  curl -X POST http://localhost:8000/v1/auth/login \
+    -d '{"username":"admin","password":"admin"}' \
+    -H "Content-Type: application/json"
+  ```
 
-## Environment Variables
+---
 
-See `.env.example` for all variables.
+## Configuration: Environment Variables
 
-## Production
+For flexibility across environments, configuration is managed using environment variables. Reference the `.env.example` file for required settings.
 
-- Build images: `make build`
-- Set env vars (see `.env.example`)
-- Use `docker-compose -f docker-compose.yml up -d`
+---
 
-## Observability
+## Deployment & Observability
 
-- Prometheus metrics: http://localhost:8001
-- (Optional) Add Grafana and Prometheus to docker-compose for dashboards.
+* Build production-ready containers:
 
-## Notes
+  ```bash
+  make build
+  ```
 
-- For time-series features, TimescaleDB is recommended but not strictly required.
-- For local dev, SQLite fallback is possible for most features (see conftest.py).
+* Deploy services in detached mode:
+
+  ```bash
+  docker-compose -f docker-compose.yml up -d
+  ```
+
+* Monitor real-time metrics via:
+
+  ```
+  http://localhost:8001
+  ```
+
+  (Prometheus-compatible endpoint; you can optionally extend the stack with Grafana.)
+
+---
+
+## Additional Notes
+
+* **Optional Time‑series enhancements**: TimescaleDB is recommended for high-performance time-series queries but not mandatory.
+* **Local development fallback**: SQLite can be used for lightweight testing and development workflows—configured via the test suite’s `conftest.py`.
+
+---
+
+## Why EventFlow?
+
+EventFlow delivers a comprehensive, end-to-end solution for event-driven systems. It simplifies ingestion and normalization, supports real-time delivery, background processing, alerting, and monitoring—all in a Dockerized, extensible package.
+
+---
+
+## Contributing
+
+Contributions are welcome. Please clone the repository, submit pull requests, or file issues. Whether it’s new features, bug fixes, or enhancements, your input helps improve EventFlow.
+
+---
+
+## License & Acknowledgements
+
+Distributed under the MIT License. See the `LICENSE` file for full terms.
